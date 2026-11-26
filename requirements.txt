@@ -1,0 +1,7 @@
+Flask>=3.0,<4.0
+Flask-PyMongo>=2.3,<3.0
+pymongo>=4.6,<5.0
+python-dotenv>=1.0,<2.0
+openai>=2.0,<3.0
+Pillow>=10.0,<13.0
+gunicorn>=22.0,<24.0
