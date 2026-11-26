@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}Log in | GPM College{% endblock %}
+{% block content %}<main class="auth-layout"><section class="auth-aside"><div class="eyebrow">YOUR CAMPUS WORKSPACE</div><h1>Welcome<br><em>back.</em></h1><p>Log in to review requests and keep your campus maintenance organized.</p></section><section class="auth-card"><h2>Log in</h2><p class="muted">Enter your account details to continue.</p><form method="post">
+<label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+<label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+<button class="button full" type="submit">Log in <span>→</span></button></form><p class="auth-switch">New to GPM Maintenance? <a href="{{ url_for('register') }}">Create an account</a></p></section></main>{% endblock %}

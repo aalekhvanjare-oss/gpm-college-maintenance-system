@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Create account | GPM College{% endblock %}
+{% block content %}<main class="auth-layout"><section class="auth-aside"><div class="eyebrow">WELCOME TO GPM</div><h1>Campus care,<br><em>made simpler.</em></h1><p>Create an account to manage equipment and maintenance requests in one place.</p></section><section class="auth-card"><h2>Create your account</h2><p class="muted">Get started with GPM College Maintenance.</p><form method="post">
+<label for="name">Full name</label><input id="name" name="name" autocomplete="name" placeholder="Your name" required>
+<label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+<label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+<button class="button full" type="submit">Create account <span>→</span></button></form><p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Log in</a></p></section></main>{% endblock %}

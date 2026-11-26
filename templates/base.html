@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b45"><title>{% block title %}GPM College Maintenance{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"></head>
+<body><header class="topbar"><a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">G</span><span class="brand-name">GPM College <b>Maintenance</b></span></a><nav class="main-nav">
+{% if session.get('user_id') %}{% if session.get('role') == 'admin' %}<a href="{{ url_for('admin_dashboard') }}">Operations</a><a href="{{ url_for('equipment') }}">Equipment</a>{% else %}<a href="{{ url_for('dashboard') }}">Overview</a><a href="{{ url_for('equipment') }}">Equipment</a><a href="{{ url_for('maintenance_requests') }}">My requests</a>{% endif %}<span class="nav-user"><span class="avatar">{{ session.get('name','U')[0]|upper }}</span>{{ session.get('name','User') }}</span><a class="nav-logout" href="{{ url_for('logout') }}">Sign out</a>
+{% else %}<a href="{{ url_for('login') }}">Sign in</a><a class="button button-small" href="{{ url_for('register') }}">Get started</a>{% endif %}</nav></header>
+{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-wrap">{% for category,message in messages %}<div class="flash {{ category }}"><span>{{ '✓' if category == 'success' else '!' }}</span>{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+{% block content %}{% endblock %}<footer class="footer"><div class="footer-brand"><span class="brand-mark small">G</span> GPM College Maintenance</div><span>Clear updates. Better campus care.</span><a href="{{ url_for('admin_login') }}">Facilities staff sign in</a></footer><script>
+document.querySelectorAll('input[type="password"]').forEach(input => {
+  const wrap = document.createElement('span');
+  wrap.className = 'password-field';
+  input.parentNode.insertBefore(wrap, input);
+  wrap.appendChild(input);
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'password-peek';
+  toggle.textContent = 'Show';
+  toggle.setAttribute('aria-label', 'Show ' + (input.getAttribute('aria-label') || input.labels?.[0]?.textContent || 'password'));
+  toggle.addEventListener('click', () => {
+    const showing = input.type === 'password';
+    input.type = showing ? 'text' : 'password';
+    toggle.textContent = showing ? 'Hide' : 'Show';
+    toggle.setAttribute('aria-label', (showing ? 'Hide ' : 'Show ') + (input.getAttribute('aria-label') || input.labels?.[0]?.textContent || 'password'));
+  });
+  wrap.appendChild(toggle);
+});
+</script></body></html>

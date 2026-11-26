@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}My requests | GPM College{% endblock %}
+{% block content %}
+<main class="page">
+  <div class="page-heading">
+    <div><div class="eyebrow">REQUEST CENTER <span class="live-tag"><i></i> ACTIVITY VISIBLE</span></div><h1>My maintenance requests</h1><p class="muted">Report an issue and follow every staff update through to completion.</p></div>
+    <span class="secure-label">⌁ Your reports are private to your account</span>
+  </div>
+  <div class="two-column request-layout">
+    <section class="content-card request-form-card">
+      <div class="section-head"><div><span class="form-step">NEW REPORT · 01</span><h2>What needs attention?</h2><p class="muted">Clear details help facilities staff respond.</p></div></div>
+      <form method="post" enctype="multipart/form-data" class="stack-form" id="request-form">
+        <label for="title">Short issue title *</label><input id="title" name="title" maxlength="120" placeholder="e.g. Water leak near Lab 2" required>
+        <label for="location">Campus location</label><input id="location" name="location" maxlength="120" placeholder="Building, floor, room, or nearby landmark">
+        <label for="priority">Your view of the priority</label><select id="priority" name="priority"><option>Normal</option><option>Low</option><option>High</option><option>Urgent</option></select><p class="field-help">AI reviews the issue details and your selection to suggest a category and starting priority. Facilities staff review both.</p>
+        <label for="description">Describe the issue *</label><textarea id="description" name="description" rows="5" maxlength="2000" placeholder="What happened? When did you notice it? Is anyone affected?" required></textarea>
+        <label for="photos">Photo evidence <span class="optional-label">OPTIONAL · UP TO 5</span></label>
+        <div class="upload-box"><span class="upload-icon">＋</span><div><b>Add photos of the issue</b><small>JPG, PNG, or WEBP · up to 12 MB total</small></div><input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>
+        <div id="photo-preview" class="photo-preview"></div>
+        <div class="ai-form-note"><span>✦</span><p><b>AI assisted first review</b><br>{{ 'A connected AI service will classify the issue category and starting priority.' if ai_enabled else 'Basic guidance will classify a starting category and priority. Add an API key to enable AI suggestions.' }} Recommendations are advisory; facilities staff make decisions.</p></div>
+        <button class="button full" type="submit">Submit maintenance request <span>→</span></button>
+      </form>
+    </section>
+    <section class="content-card history-card">
+      <div class="section-head"><div><span class="form-step">YOUR RECORD</span><h2>Request history</h2><p class="muted">{{ requests|length }} report(s), newest first</p></div></div>
+      {% if requests %}<div class="request-list">{% for item in requests %}
+      <article class="request-item history-item">
+        <div class="request-top"><div><h3>{{ item.title }}</h3><small>{{ item.location or 'Location not specified' }} · {{ item.created_at.strftime('%d %b %Y') if item.created_at else '' }}</small></div><span class="badge status-{{ item.status|lower|replace(' ','-') }}">{{ item.status }}</span></div>
+        <p class="request-description">{{ item.description }}</p>
+        {% if item.evidence %}<div class="evidence-gallery">{% for photo in item.evidence %}<a href="{{ url_for('request_photo', request_id=item._id, filename=photo) }}" target="_blank" rel="noopener"><img src="{{ url_for('request_photo', request_id=item._id, filename=photo) }}" alt="Photo evidence for {{ item.title }}"><span>Photo {{ loop.index }}</span></a>{% endfor %}</div>{% endif %}
+        <div class="request-bottom"><span class="badge category-badge">{{ item.category or 'Other' }} · category</span><span class="badge priority-{{ item.priority|lower }}">{{ item.priority }} starting priority</span>{% if item.reported_priority %}<span class="reporter-priority">Your selection: {{ item.reported_priority }}</span>{% endif %}{% if item.assigned_to %}<span>Assigned: {{ item.assigned_to }}</span>{% endif %}{% if item.eta %}<span>Expected: {{ item.eta }}</span>{% endif %}</div>
+        {% if item.ai_assessment %}<details class="ai-ticket-note"><summary>✦ {{ item.ai_assessment.source }} first review · {{ item.ai_assessment.category }} · {{ item.ai_assessment.suggested_priority }} priority</summary><p>{{ item.ai_assessment.summary }}</p><p class="safety-copy">{{ item.ai_assessment.safety_note }}</p><small>Advisory only. Facilities staff decide priority and response.</small></details>{% endif %}
+        <div class="timeline"><div class="timeline-heading"><b>Activity history</b><span>{{ item.timeline|length if item.timeline else 1 }} updates</span></div>{% if item.timeline %}{% for event in item.timeline|reverse %}<div class="timeline-event"><span class="timeline-dot"></span><div><b>{{ event.status }}</b><p>{{ event.message }}</p><small>{{ event.actor_role }}{% if event.actor %} · {{ event.actor }}{% endif %}{% if event.at %} · {{ event.at.strftime('%d %b %Y, %I:%M %p') }}{% endif %}</small></div></div>{% endfor %}{% else %}<div class="timeline-event"><span class="timeline-dot"></span><div><b>{{ item.status }}</b><p>Request submitted.</p></div></div>{% endif %}</div>
+      </article>{% endfor %}</div>{% else %}<div class="empty"><div class="empty-icon">◷</div><h3>No reports yet</h3><p>When you submit a report, its status and staff notes will show here.</p></div>{% endif %}
+    </section>
+  </div>
+</main>
+<script>
+const photoInput = document.getElementById('photos');
+if (photoInput) photoInput.addEventListener('change', () => {
+  const preview = document.getElementById('photo-preview');
+  preview.replaceChildren();
+  Array.from(photoInput.files).slice(0, 5).forEach(file => {
+    const img = document.createElement('img');
+    img.alt = 'Selected photo preview';
+    img.src = URL.createObjectURL(file);
+    preview.appendChild(img);
+  });
+});
+</script>
+{% endblock %}
